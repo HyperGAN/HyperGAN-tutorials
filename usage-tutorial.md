@@ -27,11 +27,11 @@ Create a project for the dataset. HyperGAN reads the image sizes and writes a ma
 
 `hypergan new --project my_cifar --dataset cifar/train --resolution 32`
 
-Then start training. `-n` names the run so that you can refer to it later.
+Then start training. `-n` names the run so that you can refer to it later. Choose a name that is not also a folder here: `hypergan stop` would look at the folder instead of the run.
 
-`hypergan train my_cifar/configs/dcgan.toml -n cifar`
+`hypergan train my_cifar/configs/dcgan.toml -n cifar-dcgan`
 
-If everything is set up correctly, your GAN should start training after a small load time. You can follow it in the browser at http://127.0.0.1:8765, and `hypergan stop cifar` saves a checkpoint and stops it.
+If everything is set up correctly, your GAN should start training after a small load time. You can follow it in the browser at http://127.0.0.1:8765, and `hypergan stop cifar-dcgan` saves a checkpoint and stops it.
 
 ## Step 4: Try other configurations to increase quality
 
@@ -59,7 +59,7 @@ Use nvidia-smi to figure out which cards number should be set.
 
 ## Step 5: Build your creation
 
-`hypergan build cifar -t onnx -o cifar.onnx`
+`hypergan build cifar-dcgan -t onnx -o cifar.onnx`
 
 This will create a `cifar.onnx` file from the latest checkpoint.  You can build another run by using its name. This is the separated generator for your model, without the parts that are only needed for training.
 

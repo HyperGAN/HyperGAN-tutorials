@@ -115,18 +115,18 @@ If you want to train a model from scratch, you will need:
 ```sh
 pip install "hypergan[all]"
 hypergan new --project my_gan --dataset [dataset]
-hypergan train my_gan/configs/dcgan.toml -n my_gan
+hypergan train my_gan/configs/dcgan.toml -n my_gan_dcgan
 ```
 
 This will take several hours.  You can follow the training progress in the browser at http://127.0.0.1:8765.
 
-When you are satisfied with the results, run `hypergan stop my_gan`. It saves a checkpoint before stopping.
+When you are satisfied with the results, run `hypergan stop my_gan_dcgan`. It saves a checkpoint before stopping.
 
 
 ### Build your model
 
 ```sh
-hypergan build my_gan -t onnx -o my_gan.onnx
+hypergan build my_gan_dcgan -t onnx -o my_gan.onnx
 ```
 
 This will generate an ONNX file. HyperGAN 2 no longer builds `tflite` files, so the script above cannot load it. Run it with ONNX Runtime instead, as shown in the [deployment guide](https://github.com/HyperGAN/HyperGAN/blob/master/docs/deployment.md).
