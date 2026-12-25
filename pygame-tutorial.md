@@ -4,6 +4,14 @@
 
 For this tutorial we'll use a pre-trained [HyperGAN](https://www.github.com/HyperGAN/HyperGAN) model.
 
+### Install the requirements
+
+Use Python 3.11, 3.12 or 3.13. The model runs on [LiteRT](https://ai.google.dev/edge/litert), the new home of TensorFlow Lite.
+
+```sh
+pip install -r requirements.txt
+```
+
 ### Download the tflite generator
 
 Download the generator [https://hypergan.s3-us-west-1.amazonaws.com/0.10/tutorial1.tflite](https://hypergan.s3-us-west-1.amazonaws.com/0.10/tutorial1.tflite) (13.9 MB)
@@ -16,10 +24,10 @@ wget https://hypergan.s3-us-west-1.amazonaws.com/0.10/tutorial1.tflite
 
 ```python
 import numpy as np
-import tensorflow as tf
+from ai_edge_litert.interpreter import Interpreter
 
 # Load TFLite model and allocate tensors.
-interpreter = tf.lite.Interpreter(model_path="tutorial1.tflite")
+interpreter = Interpreter(model_path="tutorial1.tflite")
 interpreter.allocate_tensors()
 ```
 ### Sample the tflite model to a surface
@@ -135,6 +143,6 @@ More information and help can be found in the [discord](https://discord.gg/t4WWB
 
 ### References
 
-* https://github.com/tensorflow/tensorflow/blob/master/tensorflow/lite/g3doc/guide/inference.md#load-and-run-a-model-in-python
+* https://ai.google.dev/edge/litert/inference
 * https://www.github.com/HyperGAN/HyperGAN
 
