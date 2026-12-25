@@ -15,35 +15,41 @@ We will use a small dataset of cifar.  From [https://pjreddie.com/projects/cifar
 
 To train with HyperGAN, you should have a GPU.  CPU training is extremely slow.
 
-HyperGAN depends on tensorflow which depends on cuda and cudnn.
+HyperGAN 2 needs Python 3.11 to 3.14 and trains with PyTorch. The `all` extra installs everything this tutorial uses.
 
-`pip3 install hypergan --upgrade`
+`pip3 install "hypergan[all]" --upgrade`
 
 Detailed installation instructions can be found [https://github.com/HyperGAN/HyperGAN#install]
 
-## Step 3: Train with the 'default' config
+## Step 3: Train with the default config
 
-`hypergan train cifar --size 32x32x3`
+Create a project for the dataset. HyperGAN reads the image sizes and writes a matching DCGAN configuration to `my_cifar/configs/dcgan.toml`.
 
-If everything is set up correctly, your GAN should start training after a small load time.
+`hypergan new --project my_cifar --dataset cifar/train --resolution 32`
+
+Then start training. `-n` names the run so that you can refer to it later.
+
+`hypergan train my_cifar/configs/dcgan.toml -n cifar`
+
+If everything is set up correctly, your GAN should start training after a small load time. You can follow it in the browser at http://127.0.0.1:8765, and `hypergan stop cifar` saves a checkpoint and stops it.
 
 ## Step 4: Try other configurations to increase quality
 
 Configurations define the GAN network topology, training regimine, as well as hyperparameters.  This means different configurations can lead to very different trained generators.
 
-HyperGAN includes many precreated configurations.  We can list all of them with:
+HyperGAN includes several starter templates.  We can list all of them with:
 
-`hypergan new -l .`
+`hypergan new --list`
 
-There are a lot, lets choose wgan-gp - a well known configuration that combines gradient penalty with wasserstein loss.
+Lets choose resnet, which has a residual generator and a critic with skip connections.
 
-`hypergan new -c wgan-gp myconfig`
+`hypergan new --project my_resnet --template resnet --dataset cifar/train --resolution 32`
 
-This will create a wgan-gp.json file.  You can edit that file if you'd like to see how the network is configured.
+This will create `my_resnet/configs/resnet.toml`.  You can edit that file if you'd like to see how the network is configured.
 
-We can train with our new configuration with the `-c` argument.
+We can train with our new configuration by passing its path.
 
-`hypergan train [dataset] --format png -c myconfig`
+`hypergan train my_resnet/configs/resnet.toml -n cifar-resnet`
 
 
 Note you can train multiple HyperGAN models concurrently.
@@ -53,13 +59,11 @@ Use nvidia-smi to figure out which cards number should be set.
 
 ## Step 5: Build your creation
 
-`hypergan build -c`
+`hypergan build cifar -t onnx -o cifar.onnx`
 
-This will create a `build/default.tflite` file.  You can build another configuration with `-c myconfig`. This is the separated generator for your model.  Everything has been condensed and optimized.
+This will create a `cifar.onnx` file from the latest checkpoint.  You can build another run by using its name. This is the separated generator for your model, without the parts that are only needed for training.
 
-`default` trained in 150MB of gpu ram but condenses to 1.6 MB.
-
-You can now use this tflite model in your mobile apps, games and websites.
+You can run this ONNX model in your apps and games. HyperGAN can also build a web app and Unity, Unreal and Godot kits; see the [deployment guide](https://github.com/HyperGAN/HyperGAN/blob/master/docs/deployment.md).
 
 ## Step 6: Share your creation
 
