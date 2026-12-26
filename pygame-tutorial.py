@@ -1,5 +1,5 @@
 import numpy as np
-import tensorflow as tf
+from ai_edge_litert.interpreter import Interpreter
 import pygame
 import os
 
@@ -9,7 +9,7 @@ if not os.path.isfile("tutorial1.tflite"):
     exit(-1)
 
 # Load TFLite model and allocate tensors.
-interpreter = tf.lite.Interpreter(model_path="tutorial1.tflite")
+interpreter = Interpreter(model_path="tutorial1.tflite")
 interpreter.allocate_tensors()
 
 def sample():

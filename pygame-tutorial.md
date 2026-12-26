@@ -4,6 +4,14 @@
 
 For this tutorial we'll use a pre-trained [HyperGAN](https://www.github.com/HyperGAN/HyperGAN) model.
 
+### Install the requirements
+
+Use Python 3.11, 3.12 or 3.13. The model runs on [LiteRT](https://ai.google.dev/edge/litert), the new home of TensorFlow Lite.
+
+```sh
+pip install -r requirements.txt
+```
+
 ### Download the tflite generator
 
 Download the generator [https://hypergan.s3-us-west-1.amazonaws.com/0.10/tutorial1.tflite](https://hypergan.s3-us-west-1.amazonaws.com/0.10/tutorial1.tflite) (13.9 MB)
@@ -16,10 +24,10 @@ wget https://hypergan.s3-us-west-1.amazonaws.com/0.10/tutorial1.tflite
 
 ```python
 import numpy as np
-import tensorflow as tf
+from ai_edge_litert.interpreter import Interpreter
 
 # Load TFLite model and allocate tensors.
-interpreter = tf.lite.Interpreter(model_path="tutorial1.tflite")
+interpreter = Interpreter(model_path="tutorial1.tflite")
 interpreter.allocate_tensors()
 ```
 ### Sample the tflite model to a surface
@@ -105,36 +113,38 @@ If you want to train a model from scratch, you will need:
 ### Train your model
 
 ```sh
-hypergan train [dataset]
+pip install "hypergan[all]"
+hypergan new --project my_gan --dataset [dataset]
+hypergan train my_gan/configs/dcgan.toml -n my_gan_dcgan
 ```
 
-This will take several hours.  A view will display the training progress.
+This will take several hours.  You can follow the training progress in the browser at http://127.0.0.1:8765.
 
-You will need to save and quit the model when you are satisfied with the results.
+When you are satisfied with the results, run `hypergan stop my_gan_dcgan`. It saves a checkpoint before stopping.
 
 
 ### Build your model
 
 ```sh
-hypergan build
+hypergan build my_gan_dcgan -t onnx -o my_gan.onnx
 ```
 
-This will generate a `tflite` file in your build directory.
+This will generate an ONNX file. HyperGAN 2 no longer builds `tflite` files, so the script above cannot load it. Run it with ONNX Runtime instead, as shown in the [deployment guide](https://github.com/HyperGAN/HyperGAN/blob/master/docs/deployment.md).
 
 ### Fine tune your results
 
 There are many differing configurations you can use to train your GAN and each decision will effect the final output.
 
-You can see all the prepacked configurations with:
+You can see all the starter templates with:
 
 ```sh
-hypergan new . -l
+hypergan new --list
 ```
 
 More information and help can be found in the [discord](https://discord.gg/t4WWBPF).
 
 ### References
 
-* https://github.com/tensorflow/tensorflow/blob/master/tensorflow/lite/g3doc/guide/inference.md#load-and-run-a-model-in-python
+* https://ai.google.dev/edge/litert/inference
 * https://www.github.com/HyperGAN/HyperGAN
 
